@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotArena — replayable duel arena for autonomous bots</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header>
+  <div class="logo">🤖⚔️</div>
+  <div>
+    <h1>BotArena</h1>
+    <p>Sealed-bid delivery duels · deterministic · replayable move by move</p>
+  </div>
+  <div class="rules-chip">30 orders · 24 capacity · cost 3/unit · lowest valid bid wins · seat 0 wins ties · seats swap for leg 2</div>
+</header>
+
+<nav id="tabs">
+  <button data-screen="arena" class="active">🏟️ Arena / Live duel</button>
+  <button data-screen="replay">⏪ Replay</button>
+  <button data-screen="league">🏆 Leaderboard</button>
+  <button data-screen="compare">🔀 Version comparison</button>
+  <button data-screen="dev">🛠️ Developer</button>
+</nav>
+
+<main>
+  <section id="screen-arena" class="screen active">
+    <div class="controls card">
+      <label>Bot A <select id="botA"></select></label>
+      <label>Bot B <select id="botB"></select></label>
+      <label>Seed <input id="seed" type="number" value="42"></label>
+      <button id="newDuel" class="primary">▶ New duel</button>
+      <span class="spacer"></span>
+      <button id="stepBack">⏮ Step back</button>
+      <button id="playPause" class="primary">▶ Play</button>
+      <button id="stepFwd">Step forward ⏭</button>
+      <label>Speed <select id="speed"><option value="900">slow</option><option value="450" selected>normal</option><option value="150">fast</option></select></label>
+    </div>
+    <div id="arenaBoard"></div>
+  </section>
+
+  <section id="screen-replay" class="screen">
+    <div class="controls card">
+      <label>Replay seed <input id="replaySeed" type="number" value="42"></label>
+      <button id="loadReplay" class="primary">Open replay from seed</button>
+      <span class="spacer"></span>
+      <button id="replayBack">⏮ Prev order</button>
+      <button id="replayFwd">Next order ⏭</button>
+      <input id="replaySlider" type="range" min="0" max="60" value="0">
+    </div>
+    <div id="replayBoard"></div>
+  </section>
+
+  <section id="screen-league" class="screen">
+    <div class="controls card">
+      <label>League base seed <input id="leagueSeed" type="number" value="1000"></label>
+      <button id="runLeague" class="primary">▶ Run round-robin</button>
+      <span class="hint">Every pair plays both seat orders · 3 pts win · 1 pt draw</span>
+    </div>
+    <div id="leagueBoard"></div>
+  </section>
+
+  <section id="screen-compare" class="screen">
+    <div class="controls card">
+      <label>Version X <select id="botX"></select></label>
+      <label>Version Y <select id="botY"></select></label>
+      <button id="runCompare" class="primary">▶ Compare on identical tasks</button>
+      <span class="hint">Same 3 opponents · same 5 seeds · changed orders listed</span>
+    </div>
+    <div id="compareBoard"></div>
+  </section>
+
+  <section id="screen-dev" class="screen">
+    <div class="card">
+      <h2>Bot interface</h2>
+      <p>A bot is a JavaScript object with a <code>bid(state)</code> function. It receives only the
+      visible state and returns one integer bid, or <code>null</code> to pass. A bid is valid only
+      above cost (3 points per capacity unit), at or below the price ceiling, with capacity left.</p>
+      <pre id="devCode"></pre>
+      <h2>Duel log export / import (JSON)</h2>
+      <p>Export the current duel as JSON, or paste/import a log to replay it exactly.</p>
+      <div class="controls">
+        <button id="exportLog" class="primary">⬇ Export current duel log</button>
+        <label class="file-btn">⬆ Import log file <input id="importFile" type="file" accept=".json,application/json" hidden></label>
+        <button id="importText">Import from box below</button>
+        <span id="devMsg" class="hint"></span>
+      </div>
+      <textarea id="logBox" rows="9" spellcheck="false" placeholder="Duel log JSON appears here on export; paste one here to import."></textarea>
+    </div>
+  </section>
+</main>
+
+<footer>BotArena runs fully offline from its own files. Same seed + same bots = same duel log, every time.</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
